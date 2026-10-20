@@ -348,7 +348,7 @@ function showWelcomeToast(duration = 3000) {
 window.onload = function () {
     showWelcomeToast();
     countPayments();
-    countVehicles();
+
 };
 
 
@@ -385,7 +385,7 @@ fetch('asset/DecData.csv')
         const target = document.getElementById("payment-section");
         if (target) observer.observe(target);
         countPayments();
-        countVehicles();
+
     })
     .catch(error => {
         console.error('Error loading CSV:', error);
@@ -430,7 +430,7 @@ function countPayments() {
     const TOTAL_FLATS = 224;
 
     flatData.forEach(flat => {
-        const receiptLink = flat["DecRec"]?.trim();
+        const receiptLink = flat["SepRec26"]?.trim();
         const balanceValue = flat["balance"]?.trim();
 
         const isReceiptPresent = receiptLink && receiptLink !== "";
@@ -488,7 +488,7 @@ const observer = new IntersectionObserver((entries, observer) => {
         if (entry.isIntersecting && !hasAnimated) {
             hasAnimated = true;
             countPayments();
-            countVehicles();
+
             observer.unobserve(entry.target);
         }
     });

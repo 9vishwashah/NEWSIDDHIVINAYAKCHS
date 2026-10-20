@@ -5,6 +5,7 @@ let authToken = null;
 
 const API = "https://script.google.com/macros/s/AKfycbzsljUO22BMFw88gmbH7KNTdL2Dsi5WX1ZpC6OzB4HGOQ681OLS3S9SnordA9UMblZE/exec";
 let html5QrCode;
+let isScanning = false;
 
 /* ================= PAGE LOAD ================= */
 document.addEventListener("DOMContentLoaded", () => {
@@ -23,12 +24,45 @@ document.addEventListener("DOMContentLoaded", () => {
 function startScan() {
   resetState();
 
-  html5QrCode = new Html5Qrcode("reader");
+  if (typeof Html5Qrcode === "undefined") {
+    showScanError("Scanner failed to load. Check your internet and refresh the page.");
+    return;
+  }
+
+  if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+
   html5QrCode.start(
     { facingMode: "environment" },
     { fps: 10, qrbox: 250 },
     onScanSuccess
-  );
+  )
+    .then(() => { isScanning = true; })
+    .catch(err => {
+      console.error("Camera error:", err);
+      const denied = String(err).includes("NotAllowedError");
+      showScanError(denied
+        ? "Camera permission denied. Allow camera access in your browser settings and tap Scan again."
+        : "Unable to start camera. Make sure no other app is using it and tap Scan again.");
+    });
+}
+
+function showScanError(message) {
+  document.getElementById("reader").style.display = "none";
+  document.getElementById("result").innerHTML =
+    `<div class="error-message">${message}</div>`;
+  document.getElementById("scanAgain").style.display = "block";
+}
+
+function stopScan() {
+  if (!html5QrCode || !isScanning) return Promise.resolve();
+  isScanning = false;
+  try {
+    return html5QrCode.stop().catch(err => console.warn("Stop scanner:", err));
+  } catch (err) {
+    // stop() throws synchronously when the camera is not running
+    console.warn("Stop scanner:", err);
+    return Promise.resolve();
+  }
 }
 
 function resetState() {
@@ -45,27 +79,28 @@ function resetState() {
 
 /* ================= ON SCAN ================= */
 function onScanSuccess(decodedText) {
-  html5QrCode.stop().then(() => {
+  // The library can fire several times before the camera stops; handle only the first
+  if (!isScanning) return;
+
+  stopScan().then(() => {
     document.getElementById("reader").style.display = "none";
   });
 
-  // Legacy QR (ID only)
   if (!decodedText.startsWith("http")) {
-    window.location.href =
-      `https://newsiddhivinayakchs.co.in/vehicle/?qr=${encodeURIComponent(decodedText)}`;
-    return;
-  }
-
-  try {
-    const url = new URL(decodedText);
-    scannedQR = url.searchParams.get("qr");
-  } catch {
-    alert("Invalid QR code");
-    return;
+    // Legacy QR (ID only)
+    scannedQR = decodedText.trim();
+  } else {
+    try {
+      const url = new URL(decodedText);
+      scannedQR = url.searchParams.get("qr");
+    } catch {
+      showScanError("Invalid QR code");
+      return;
+    }
   }
 
   if (!scannedQR) {
-    alert("QR ID missing");
+    showScanError("QR ID missing. This is not a society vehicle QR.");
     return;
   }
 
@@ -234,8 +269,11 @@ function submitReport() {
       })
     }).then(() => {
       alert("Report submitted");
+    }).catch(() => {
+      alert("Could not submit report. Check your internet and try again.");
+    }).finally(() => {
       btn.disabled = false;
-      btn.innerHTML = "Submit Report";
+      btn.innerHTML = '<i class="fa fa-paper-plane"></i> Submit Report';
     });
   };
 
