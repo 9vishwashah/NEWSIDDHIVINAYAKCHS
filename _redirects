@@ -2,3 +2,6 @@ http://newsiddhivinayakchs.co.in/*        https://newsiddhivinayakchs.vjas.in/:s
 https://newsiddhivinayakchs.co.in/*       https://newsiddhivinayakchs.vjas.in/:splat   301!
 http://www.newsiddhivinayakchs.co.in/*    https://newsiddhivinayakchs.vjas.in/:splat   301!
 https://www.newsiddhivinayakchs.co.in/*   https://newsiddhivinayakchs.vjas.in/:splat   301!
+/vehicle.html                              /   302
+/vehicle/*                                 /   302
+/vehicle                                   /   302

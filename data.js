@@ -370,14 +370,14 @@ fetch('asset/DecData.csv')
                 ownerName, flatNo, phno, email, fourwheel, twowheel, balance, occupancy,
                 TwoWNo, SecondTwNo, FourWNo, decBill, decRec,
                 patraBill, patraRec, MarchReceipt, MarchBill, JuneRec, JuneBill, SepRec, SepBill, DecRec, DecBill,
-                MarchRec2, MarchBill2, JuneRec2, JuneBill2, SepRec26, SepBill26, vehicleImage1, vehicleImage2
+                MarchRec2, MarchBill2, JuneRec2, JuneBill2, SepRec26, SepBill26, DecRec2, DecBill2, vehicleImage1, vehicleImage2
             ] = line.split(',').map(item => item.trim());
 
             return {
                 ownerName, flatNo, phno, email, fourwheel, twowheel, balance, occupancy,
                 TwoWNo, SecondTwNo, FourWNo, decBill, decRec,
                 patraBill, patraRec, MarchReceipt, MarchBill, JuneRec, JuneBill, SepRec, SepBill, DecRec, DecBill,
-                MarchRec2, MarchBill2, JuneRec2, JuneBill2, SepRec26, SepBill26, vehicleImage1, vehicleImage2
+                MarchRec2, MarchBill2, JuneRec2, JuneBill2, SepRec26, SepBill26, DecRec2, DecBill2, vehicleImage1, vehicleImage2
             };
         });
 
@@ -705,6 +705,34 @@ function vehicleImages(result) {
 }
 
 function bills(result) {
+
+    if (result.DecRec2) {
+        const decRec2Btn = document.getElementById('decRec2Btn');
+        if (decRec2Btn) {
+            decRec2Btn.style.display = "inline-block";
+            decRec2Btn.onclick = () => {
+                console.log("Opening URL:", result.DecRec2);
+                window.open(result.DecRec2, '_blank');
+            };
+        }
+    } else {
+        const decRec2Btn = document.getElementById('decRec2Btn');
+        if (decRec2Btn) decRec2Btn.style.display = "none";
+    }
+
+    if (result.DecBill2) {
+        const decBill2Btn = document.getElementById('decBill2Btn');
+        if (decBill2Btn) {
+            decBill2Btn.style.display = "inline-block";
+            decBill2Btn.onclick = () => {
+                console.log("Opening URL:", result.DecBill2);
+                window.open(result.DecBill2, '_blank');
+            };
+        }
+    } else {
+        const decBill2Btn = document.getElementById('decBill2Btn');
+        if (decBill2Btn) decBill2Btn.style.display = "none";
+    }
 
     if (result.SepRec26) {
         const sepRec26Btn = document.getElementById('sepRec26Btn');
