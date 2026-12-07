@@ -1,0 +1,7 @@
+{
+  "redirects": [
+    { "source": "/vehicle.html", "destination": "/", "permanent": false },
+    { "source": "/vehicle", "destination": "/", "permanent": false },
+    { "source": "/vehicle/:path*", "destination": "/", "permanent": false }
+  ]
+}
